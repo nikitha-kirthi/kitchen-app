@@ -1,116 +1,564 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kitchen Orders</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kitchen App - Recipes</title>
+
+  <!-- Google Font (Typography) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap (Layout/components) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome (Icons) -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
   <style>
-    :root { --bg:#0b1120; --card:#111827; --border:#263347; --text:#e5e7eb; --muted:#9ca3af; --blue:#58a6ff; --green:#3fb950; --red:#f78166; }
-    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); max-width: 880px; margin: 0 auto; padding: 28px 16px; }
-    h1 { margin: 0 0 10px; font-size: 28px; }
-    .sub { color: var(--muted); margin: 0 0 18px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .row { display:flex; gap:10px; align-items:center; }
-    input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #0d1117; color: var(--text); }
-    button { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(88,166,255,.15); color: var(--text); cursor:pointer; }
-    button:hover { background: rgba(88,166,255,.25); }
-    .pill { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border:1px solid var(--border); border-radius:999px; color: var(--muted); font-size: 12px; }
-    .ok { color: var(--green); }
-    .bad { color: var(--red); }
-    table { width:100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid rgba(38,51,71,.65); text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
-    a { color: var(--blue); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .footer { margin-top: 14px; color: var(--muted); font-size: 12px; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    :root{
+      --cream:#fff7ed;
+      --sand:#fef3c7;
+      --tomato:#ef4444;
+      --paprika:#f97316;
+      --cocoa:#2b1b12;
+      --brown:#7c2d12;
+      --ink:#0f172a;
+      --muted:#6b7280;
+      --card:#ffffff;
+      --shadow: 0 18px 50px rgba(15, 23, 42, .12);
+      --shadow2: 0 12px 30px rgba(124, 45, 18, .10);
+      --radius: 18px;
+    }
+    body{
+      font-family: "Poppins", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 450px at 20% -10%, rgba(249,115,22,.18), transparent 55%),
+        radial-gradient(900px 450px at 95% 0%, rgba(239,68,68,.14), transparent 55%),
+        linear-gradient(180deg, var(--cream), #ffffff 45%, var(--cream));
+    }
+    .navbar{
+      background: rgba(255,255,255,.86) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(124,45,18,.10);
+    }
+    .brand-badge{
+      width: 38px; height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(249,115,22,.20), rgba(239,68,68,.18));
+      border: 1px solid rgba(124,45,18,.16);
+      display: grid; place-items:center;
+      box-shadow: var(--shadow2);
+    }
+    .hero{
+      border-radius: calc(var(--radius) + 6px);
+      overflow:hidden;
+      position: relative;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(124,45,18,.10);
+      background:
+        linear-gradient(120deg, rgba(43,27,18,.80), rgba(43,27,18,.30)),
+        url("https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?auto=format&fit=crop&w=2000&q=70")
+        center/cover no-repeat;
+    }
+    .hero .overlay{
+      position:absolute; inset:0;
+      background: radial-gradient(900px 500px at 10% 10%, rgba(249,115,22,.35), transparent 55%);
+      pointer-events:none;
+    }
+    .hero h1{ letter-spacing: -0.6px; }
+    .glass{
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.20);
+      box-shadow: 0 16px 40px rgba(0,0,0,.20);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+    }
+    .btn-pill{ border-radius: 999px; }
+    .btn-primary{
+      --bs-btn-bg: var(--paprika);
+      --bs-btn-border-color: var(--paprika);
+      --bs-btn-hover-bg: #ea580c;
+      --bs-btn-hover-border-color: #ea580c;
+      box-shadow: 0 14px 28px rgba(249,115,22,.28);
+    }
+    .btn-outline-light{ border-width: 1px; box-shadow: 0 12px 24px rgba(0,0,0,.12); }
+    .section-title{ letter-spacing: -0.3px; }
+    .app-card{
+      background: var(--card);
+      border: 1px solid rgba(124,45,18,.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .app-card:hover{
+      transform: translateY(-3px);
+      border-color: rgba(249,115,22,.25);
+      box-shadow: 0 22px 60px rgba(15, 23, 42, .14);
+    }
+    .recipe-img{ height: 175px; object-fit: cover; }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 12px;
+      border: 1px solid rgba(124,45,18,.12);
+      background: rgba(254,243,199,.60);
+      color: #7c2d12;
+      white-space: nowrap;
+    }
+    .status-pill{
+      font-size: 12px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(15,23,42,.04);
+      color: var(--muted);
+    }
+    .status-ok{
+      border-color: rgba(16,185,129,.18);
+      background: rgba(16,185,129,.10);
+      color: #065f46;
+    }
+    .status-bad{
+      border-color: rgba(239,68,68,.22);
+      background: rgba(239,68,68,.10);
+      color: #7f1d1d;
+    }
+    .table thead th{
+      font-weight: 600;
+      color: #3f3f46;
+      border-bottom: 1px solid rgba(124,45,18,.12);
+    }
+    .table td, .table th{ vertical-align: middle; }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .footer{
+      border-top: 1px solid rgba(124,45,18,.10);
+      background: rgba(255,255,255,.70);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .fade-up{ animation: fadeUp .45s ease both; }
+    @keyframes fadeUp{ from{ opacity:0; transform: translateY(10px);} to{ opacity:1; transform: translateY(0);} }
+    @media (prefers-reduced-motion: reduce){
+      .fade-up{ animation: none; }
+      .app-card{ transition: none; }
+    }
   </style>
 </head>
 <body>
-  <h1>Kitchen Orders</h1>
-  <p class="sub">Create orders and watch them show up in MongoDB. This UI calls the API through a same-origin proxy at <code>/api</code>.</p>
-  <div class="grid">
-    <div class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-        <div class="pill">API status: <span id="apiStatus" class="bad">checking…</span></div>
-        <div class="row" style="gap:12px;">
-          <a href="/api/metrics" target="_blank" rel="noreferrer">/metrics</a>
-          <a href="/api/health" target="_blank" rel="noreferrer">/health</a>
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container py-2">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <span class="brand-badge"><i class="fa-solid fa-utensils text-danger"></i></span>
+        <span class="fw-semibold">Kitchen App</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="#recipes"><i class="fa-solid fa-bowl-food me-1"></i> Recipes</a></li>
+          <li class="nav-item"><a class="nav-link" href="#orders"><i class="fa-solid fa-receipt me-1"></i> Orders</a></li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          <span id="apiBadge" class="status-pill"><i class="fa-solid fa-circle-notch fa-spin me-1"></i> API: checking</span>
+          <a class="btn btn-sm btn-outline-dark btn-pill" href="/api/health" target="_blank" rel="noreferrer"><i class="fa-solid fa-heart-pulse me-1"></i>Health</a>
+          <a class="btn btn-sm btn-outline-dark btn-pill" href="/api/metrics" target="_blank" rel="noreferrer"><i class="fa-solid fa-chart-line me-1"></i>Metrics</a>
         </div>
       </div>
-      <div class="row">
-        <input id="dish" placeholder="Dish name (e.g. Masala Dosa)" autocomplete="off" />
-        <button id="createBtn">Create order</button>
-      </div>
-      <div class="footer" id="createMsg"></div>
     </div>
-    <div class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-        <div class="pill">Orders: <span id="orderCount">0</span></div>
-        <div class="row"><button id="refreshBtn">Refresh</button></div>
+  </nav>
+
+  <header class="container pt-4">
+    <div class="hero p-4 p-md-5 text-white fade-up">
+      <div class="overlay"></div>
+      <div class="row g-4 align-items-center position-relative">
+        <div class="col-lg-7">
+          <div class="glass p-4 p-md-4">
+            <div class="d-inline-flex align-items-center gap-2 chip mb-3">
+              <i class="fa-solid fa-fire-flame-curved"></i>
+              <span>Fresh, fast, production-style kitchen workflow</span>
+            </div>
+            <h1 class="display-6 fw-bold mb-2">Cook smarter. Serve faster.</h1>
+            <p class="mb-4" style="opacity:.92">
+              Create an order ticket and watch it progress automatically. This UI calls the API via the same-origin proxy at <span class="mono">/api</span>.
+            </p>
+            <div class="row g-2">
+              <div class="col-md-8">
+                <input id="dish" class="form-control form-control-lg btn-pill" placeholder="Enter a dish (e.g. Paneer Tikka, Masala Dosa)" />
+              </div>
+              <div class="col-md-4 d-grid">
+                <button id="createBtn" class="btn btn-primary btn-lg btn-pill">
+                  <i class="fa-solid fa-plus me-2"></i>Create Order
+                </button>
+              </div>
+            </div>
+            <div id="toast" class="mt-3 small text-white-50"></div>
+            <div class="d-flex gap-2 flex-wrap mt-3">
+              <button class="btn btn-outline-light btn-pill" data-pick="Masala Dosa"><i class="fa-solid fa-bolt me-1"></i>Masala Dosa</button>
+              <button class="btn btn-outline-light btn-pill" data-pick="Paneer Tikka"><i class="fa-solid fa-bolt me-1"></i>Paneer Tikka</button>
+              <button class="btn btn-outline-light btn-pill" data-pick="Hyderabadi Biryani"><i class="fa-solid fa-bolt me-1"></i>Hyderabadi Biryani</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="glass p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <div class="fw-semibold">Live Overview</div>
+                <div class="small text-white-50">Auto-refreshing stats</div>
+              </div>
+              <button id="refreshBtn" class="btn btn-outline-light btn-pill btn-sm"><i class="fa-solid fa-rotate me-1"></i>Refresh</button>
+            </div>
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="p-3 rounded-4" style="background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);">
+                  <div class="small text-white-50">Total</div>
+                  <div class="h4 mb-0" id="statTotal">--</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 rounded-4" style="background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);">
+                  <div class="small text-white-50">Pending</div>
+                  <div class="h4 mb-0" id="statPending">--</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 rounded-4" style="background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);">
+                  <div class="small text-white-50">Preparing</div>
+                  <div class="h4 mb-0" id="statPreparing">--</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 rounded-4" style="background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);">
+                  <div class="small text-white-50">Served</div>
+                  <div class="h4 mb-0" id="statServed">--</div>
+                </div>
+              </div>
+            </div>
+            <div class="small text-white-50 mt-3" id="statUpdated">updated --</div>
+          </div>
+        </div>
       </div>
-      <div style="overflow:auto;">
-        <table>
-          <thead><tr><th>Dish</th><th>Status</th><th>Created</th><th>ID</th></tr></thead>
-          <tbody id="ordersBody"><tr><td colspan="4" style="color:var(--muted);">Loading…</td></tr></tbody>
-        </table>
-      </div>
-      <div class="footer">Tip: keep this page open, then hit Prometheus/Grafana to see <code>http_requests_total</code> increase.</div>
     </div>
-  </div>
+  </header>
+
+  <main>
+    <section id="recipes" class="container py-5">
+      <div class="d-flex align-items-end justify-content-between flex-wrap gap-3 mb-3">
+        <div>
+          <div class="text-uppercase small fw-semibold" style="color: var(--brown);">Recipes</div>
+          <h2 class="section-title fw-bold mb-0">Popular picks</h2>
+          <div class="text-muted mt-1">Modern food-app cards. Click <b>Cook</b> to create an order.</div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <span class="chip"><i class="fa-solid fa-seedling"></i>Veg-friendly</span>
+          <span class="chip"><i class="fa-solid fa-clock"></i>Quick prep</span>
+          <span class="chip"><i class="fa-solid fa-star"></i>Top rated</span>
+        </div>
+      </div>
+
+      <div class="row g-4" id="recipeGrid"></div>
+    </section>
+
+    <section id="orders" class="py-5" style="background: rgba(254,243,199,.35); border-top: 1px solid rgba(124,45,18,.10); border-bottom: 1px solid rgba(124,45,18,.10);">
+      <div class="container">
+        <div class="d-flex align-items-end justify-content-between flex-wrap gap-3 mb-3">
+          <div>
+            <div class="text-uppercase small fw-semibold" style="color: var(--brown);">Orders</div>
+            <h2 class="section-title fw-bold mb-0">Live orders board</h2>
+            <div class="text-muted mt-1">Uses <span class="mono">GET /api/orders</span> and <span class="mono">POST /api/orders</span>.</div>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <input id="search" class="form-control btn-pill" style="max-width: 320px;" placeholder="Search dish / status / id..." />
+            <select id="filter" class="form-select btn-pill" style="max-width: 200px;">
+              <option value="all">All</option>
+              <option value="pending">Pending</option>
+              <option value="preparing">Preparing</option>
+              <option value="ready">Ready</option>
+              <option value="served">Served</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="app-card p-3 p-md-4">
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Dish</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  <th>ID</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody">
+                <tr><td colspan="5" class="text-muted py-4">Loading orders...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer py-4">
+    <div class="container d-flex justify-content-between flex-wrap gap-2">
+      <div class="text-muted small">
+        <b>Kitchen App</b> - UI uses same-origin proxy at <span class="mono">/api</span>.
+      </div>
+      <div class="text-muted small">
+        Built for labs: Docker Compose + Kubernetes + Prometheus + Grafana.
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const apiBase = '/api';
     const el = (id) => document.getElementById(id);
-    function fmtDate(v) { try { const d = new Date(v); if (Number.isNaN(d.getTime())) return ''; return d.toLocaleString(); } catch { return ''; } }
-    async function apiGet(path) { const r = await fetch(apiBase + path, { headers: { 'Accept': 'application/json' } }); return { r, data: await r.json().catch(() => null) }; }
-    async function refreshHealth() {
-      const s = el('apiStatus');
-      try {
-        const { r, data } = await apiGet('/health');
-        if (r.ok) { s.textContent = data?.db ? `ok (db: ${data.db})` : 'ok'; s.className = 'ok'; }
-        else { s.textContent = `error (${r.status})`; s.className = 'bad'; }
-      } catch (e) { s.textContent = 'offline'; s.className = 'bad'; }
+
+    const recipes = [
+      {
+        title: 'Paneer Tikka',
+        desc: 'Smoky, spiced cottage cheese skewers with mint chutney.',
+        image: 'https://images.unsplash.com/photo-1604909052743-94e3c4d1f2d0?auto=format&fit=crop&w=1200&q=70',
+        tag: 'North Indian',
+        time: '25 min'
+      },
+      {
+        title: 'Masala Dosa',
+        desc: 'Crisp dosa with warm potato masala and coconut chutney.',
+        image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=1200&q=70',
+        tag: 'South Indian',
+        time: '20 min'
+      },
+      {
+        title: 'Hyderabadi Biryani',
+        desc: 'Fragrant basmati, caramelized onions, and slow-cooked spices.',
+        image: 'https://images.unsplash.com/photo-1604908177522-3d7d98ae035a?auto=format&fit=crop&w=1200&q=70',
+        tag: 'Special',
+        time: '40 min'
+      },
+      {
+        title: 'Veg Fried Rice',
+        desc: 'Wok-tossed rice with vegetables, soy, garlic, and sesame.',
+        image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=1200&q=70',
+        tag: 'Indo-Chinese',
+        time: '15 min'
+      },
+      {
+        title: 'Tomato Basil Pasta',
+        desc: 'Creamy tomato sauce with basil and parmesan finish.',
+        image: 'https://images.unsplash.com/photo-1521389508051-d7ffb5dc8f8f?auto=format&fit=crop&w=1200&q=70',
+        tag: 'Italian',
+        time: '18 min'
+      },
+      {
+        title: 'Chocolate Pancakes',
+        desc: 'Fluffy pancakes with cocoa drizzle and berries.',
+        image: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=70',
+        tag: 'Dessert',
+        time: '12 min'
+      }
+    ];
+
+    function showToast(msg, kind = 'ok') {
+      const t = el('toast');
+      t.textContent = msg;
+      t.className = kind === 'bad' ? 'mt-3 small text-warning' : 'mt-3 small text-white-50';
     }
-    async function refreshOrders() {
-      const body = el('ordersBody');
-      body.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Loading…</td></tr>';
+
+    async function apiJson(path, { method = 'GET', body } = {}) {
+      const res = await fetch(apiBase + path, {
+        method,
+        headers: { 'Accept': 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json().catch(() => null);
+      return { res, data };
+    }
+
+    function getId(o) {
+      const id = o?._id;
+      if (!id) return '';
+      if (typeof id === 'string') return id;
+      if (typeof id === 'object' && typeof id.$oid === 'string') return id.$oid;
+      if (typeof id.toString === 'function') return id.toString();
+      return String(id);
+    }
+
+    function fmtDate(v) {
       try {
-        const { r, data } = await apiGet('/orders');
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const orders = Array.isArray(data) ? data : [];
-        el('orderCount').textContent = String(orders.length);
-        if (!orders.length) { body.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No orders yet. Create one on the left.</td></tr>'; return; }
-        body.innerHTML = orders.slice().reverse().map(o => {
-          const id = (o && (o._id?.toString ? o._id.toString() : o._id)) || '';
-          return `<tr><td>${(o?.dish || '')}</td><td>${(o?.status || '')}</td><td>${fmtDate(o?.createdAt)}</td><td style="color:var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px;">${id}</td></tr>`;
-        }).join('');
-      } catch (e) {
-        el('orderCount').textContent = '—';
-        body.innerHTML = `<tr><td colspan="4" style="color:var(--red);">Failed to load orders. Is the API reachable at ${apiBase}/orders?</td></tr>`;
+        const d = new Date(v);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleString();
+      } catch { return ''; }
+    }
+
+    function setApiBadge(ok, text) {
+      const b = el('apiBadge');
+      b.innerHTML = ok
+        ? '<i class="fa-solid fa-circle-check me-1"></i>' + text
+        : '<i class="fa-solid fa-triangle-exclamation me-1"></i>' + text;
+      b.className = 'status-pill ' + (ok ? 'status-ok' : 'status-bad');
+    }
+
+    async function refreshHealth() {
+      try {
+        const { res, data } = await apiJson('/health');
+        const db = data?.db ? String(data.db) : 'unknown';
+        if (res.ok) setApiBadge(true, 'API: ok (db: ' + db + ')');
+        else setApiBadge(false, 'API: error (' + res.status + ')');
+      } catch {
+        setApiBadge(false, 'API: offline');
       }
     }
-    async function createOrder() {
-      const msg = el('createMsg');
-      msg.textContent = '';
-      const dish = el('dish').value.trim();
-      if (!dish) { msg.textContent = 'Enter a dish name first.'; return; }
-      el('createBtn').disabled = true;
+
+    async function createOrder(dish) {
+      const value = String(dish || '').trim();
+      if (!value) { showToast('Enter a dish name first.', 'bad'); return; }
+      const btn = el('createBtn');
+      btn.disabled = true;
       try {
-        const r = await fetch(apiBase + '/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dish }) });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(data?.error || `HTTP ${r.status}`);
-        msg.textContent = `Created: ${data.dish} (${data.status})`;
+        const { res, data } = await apiJson('/orders', { method: 'POST', body: { dish: value } });
+        if (!res.ok) throw new Error(data?.error || ('HTTP ' + res.status));
+        showToast('Order created: ' + (data?.dish || value) + ' (' + (data?.status || 'pending') + ')', 'ok');
         el('dish').value = '';
         await refreshOrders();
         await refreshHealth();
-      } catch (e) { msg.textContent = `Create failed: ${e.message || e}`; }
-      finally { el('createBtn').disabled = false; }
+      } catch (e) {
+        showToast('Create failed: ' + (e?.message || e), 'bad');
+      } finally {
+        btn.disabled = false;
+      }
     }
-    el('createBtn').addEventListener('click', createOrder);
-    el('refreshBtn').addEventListener('click', refreshOrders);
-    el('dish').addEventListener('keydown', (e) => { if (e.key === 'Enter') createOrder(); });
-    refreshHealth(); refreshOrders(); setInterval(refreshHealth, 8000); setInterval(refreshOrders, 5000);
+
+    function renderRecipes() {
+      const grid = el('recipeGrid');
+      grid.innerHTML = recipes.map((r) => `
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="app-card h-100">
+            <img class="w-100 recipe-img" loading="lazy" src="${r.image}" alt="${r.title}">
+            <div class="p-3 p-md-4">
+              <div class="d-flex gap-2 flex-wrap mb-2">
+                <span class="chip"><i class="fa-solid fa-tag"></i>${r.tag}</span>
+                <span class="chip"><i class="fa-solid fa-clock"></i>${r.time}</span>
+              </div>
+              <h3 class="h5 fw-bold mb-1">${r.title}</h3>
+              <div class="text-muted small mb-3">${r.desc}</div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary btn-pill w-100" data-cook="${r.title}">
+                  <i class="fa-solid fa-kitchen-set me-2"></i>Cook
+                </button>
+                <button class="btn btn-outline-dark btn-pill" data-fill="${r.title}" title="Fill into the order box">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateStats(orders) {
+      const total = orders.length;
+      const by = (s) => orders.filter(o => String(o?.status || '').toLowerCase() === s).length;
+      el('statTotal').textContent = String(total);
+      el('statPending').textContent = String(by('pending'));
+      el('statPreparing').textContent = String(by('preparing'));
+      el('statServed').textContent = String(by('served'));
+      el('statUpdated').textContent = 'updated ' + new Date().toLocaleTimeString();
+    }
+
+    function renderOrdersTable(orders) {
+      const q = (el('search').value || '').trim().toLowerCase();
+      const f = el('filter').value;
+      const rows = orders.filter((o) => {
+        const dish = String(o?.dish || '').toLowerCase();
+        const status = String(o?.status || '').toLowerCase();
+        const id = getId(o).toLowerCase();
+        if (f !== 'all' && status !== f) return false;
+        if (!q) return true;
+        return dish.includes(q) || status.includes(q) || id.includes(q);
+      });
+
+      const body = el('ordersBody');
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="5" class="text-muted py-4">No matching orders.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.slice().reverse().map((o) => {
+        const id = getId(o);
+        const status = String(o?.status || '');
+        const badge =
+          status === 'served' ? 'bg-success-subtle text-success-emphasis' :
+          status === 'preparing' ? 'bg-warning-subtle text-warning-emphasis' :
+          status === 'ready' ? 'bg-info-subtle text-info-emphasis' :
+          'bg-secondary-subtle text-secondary-emphasis';
+        return `
+          <tr>
+            <td class="fw-semibold">${o?.dish || ''}</td>
+            <td><span class="badge rounded-pill ${badge} px-3 py-2">${status || '-'}</span></td>
+            <td class="text-muted">${fmtDate(o?.createdAt)}</td>
+            <td class="mono text-muted" style="max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${id}">${id}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-dark btn-pill" data-copy="${id}">
+                <i class="fa-regular fa-copy me-1"></i>Copy
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function refreshOrders() {
+      try {
+        const { res, data } = await apiJson('/orders');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const orders = Array.isArray(data) ? data : [];
+        updateStats(orders);
+        renderOrdersTable(orders);
+      } catch {
+        el('ordersBody').innerHTML = '<tr><td colspan="5" class="text-danger py-4">Failed to load orders. Is the API reachable?</td></tr>';
+      }
+    }
+
+    renderRecipes();
+    refreshHealth();
+    refreshOrders();
+    setInterval(() => { if (!document.hidden) refreshOrders(); }, 5000);
+    setInterval(() => { if (!document.hidden) refreshHealth(); }, 9000);
+
+    el('createBtn').addEventListener('click', () => createOrder(el('dish').value));
+    el('dish').addEventListener('keydown', (e) => { if (e.key === 'Enter') createOrder(el('dish').value); });
+    el('refreshBtn').addEventListener('click', async () => { await refreshOrders(); await refreshHealth(); });
+    document.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { el('dish').value = b.getAttribute('data-pick'); el('dish').focus(); }));
+    document.addEventListener('click', async (e) => {
+      const cook = e.target.closest('[data-cook]');
+      if (cook) return createOrder(cook.getAttribute('data-cook'));
+      const fill = e.target.closest('[data-fill]');
+      if (fill) { el('dish').value = fill.getAttribute('data-fill'); el('dish').scrollIntoView({ behavior: 'smooth', block: 'center' }); el('dish').focus(); return; }
+      const copy = e.target.closest('[data-copy]');
+      if (copy) {
+        const id = copy.getAttribute('data-copy') || '';
+        try { await navigator.clipboard.writeText(id); showToast('Copied order id.', 'ok'); }
+        catch { showToast('Copy failed (clipboard blocked).', 'bad'); }
+      }
+    });
+    el('search').addEventListener('input', refreshOrders);
+    el('filter').addEventListener('change', refreshOrders);
   </script>
 </body>
 </html>
