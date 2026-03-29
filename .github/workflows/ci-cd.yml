@@ -35,6 +35,8 @@ jobs:
 
       - name: Create kind cluster
         uses: helm/kind-action@v1
+        with:
+          cluster_name: kitchen-ci
 
       - name: Build images
         run: |
@@ -43,8 +45,8 @@ jobs:
 
       - name: Load images into kind
         run: |
-          kind load docker-image kitchen-api:local
-          kind load docker-image kitchen-web:local
+          kind load docker-image kitchen-api:local --name kitchen-ci
+          kind load docker-image kitchen-web:local --name kitchen-ci
 
       - name: Apply core manifests (dependency-safe)
         run: |
